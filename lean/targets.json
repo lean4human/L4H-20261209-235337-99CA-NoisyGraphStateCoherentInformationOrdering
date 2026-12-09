@@ -9,5 +9,37 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-235337-99CA-NoisyGraphStateCoherentInformationOrdering",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Under the assumptions below, define the two coherent informations by\n$$\n\\mathcal I_A=H(\\rho_A)-H(\\rho_{AB}),\\qquad\n\\mathcal I_B=H(\\rho_B)-H(\\rho_{AB}).\n$$\nSajjad, Kaur, Goodenough, Towsley and Guha conjecture in §5.4 that the subsystem with more qubits has the larger coherent information. Prove or disprove the non-strict form of this conjecture. For every such $G$, bipartition and common $P$, does $n_A>n_B$ imply $\\mathcal I_B\\le \\mathcal I_A$?",
+          "title": "Coherent information ordering by subsystem size in noisy graph states",
+          "value": "The ordering would let one select the larger of the two coherent-information lower bounds on distillable entanglement from subsystem sizes alone."
+        },
+        "zh": {
+          "statement": "在下列假设下，定义两个方向的相干信息\n$$\n\\mathcal I_A=H(\\rho_A)-H(\\rho_{AB}),\\qquad\n\\mathcal I_B=H(\\rho_B)-H(\\rho_{AB}).\n$$\nSajjad、Kaur、Goodenough、Towsley 与 Guha 在第 5.4 节猜测，量子比特数较多的子系统具有较大的相干信息。请证明或否证其非严格形式。对任意满足假设的 $G$、二分和共同参数 $P$，$n_A>n_B$ 是否总能推出 $\\mathcal I_B\\le \\mathcal I_A$？",
+          "title": "含噪图态的相干信息是否按子系统大小排序？",
+          "value": "若排序成立，仅根据两个子系统的量子比特数即可选出两个可蒸馏纠缠相干信息下界中较大的一个。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Aqil Sajjad",
+          "Eneet Kaur",
+          "Kenneth Goodenough",
+          "Don Towsley",
+          "Saikat Guha"
+        ],
+        "locator": "arXiv:2404.09014v2. §5.4, first paragraph, printed p. 19 (PDF p. 19). See also the Properties paragraph on p. 15 and the noise and entropy definitions in §§2.2–2.3 on p. 3, Eqs. (3)–(5).",
+        "path": "README.md",
+        "prior_credit": "Sajjad, Kaur, Goodenough, Towsley and Guha propose the general ordering in §5.4 and give two special cases there. TrureTuring contributors refute the non-strict general ordering at the cited fixed Lean revision using nine qubits.",
+        "revision": "d390d3f1af669dbd6c04974fab893fb9492ff3c9",
+        "sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390"
+      },
+      "state": "preparing",
+      "target_digest": "1a0ae779433ee69d9c333eaf9bda2468e5e9467905470e8dacaa6a2b770a75f4"
+    }
+  }
 }
