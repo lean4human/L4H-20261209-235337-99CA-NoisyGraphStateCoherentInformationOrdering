@@ -24,6 +24,30 @@
           "value": "若排序成立，仅根据两个子系统的量子比特数即可选出两个可蒸馏纠缠相干信息下界中较大的一个。"
         }
       },
+      "review": {
+        "boundary_cases": "The strict size premise excludes equal sizes. The closed probability interval includes the pure endpoints, where the two marginal entropies agree, as in §2.4. When the smaller side is empty, its marginal has dimension one and entropy zero and the larger marginal is the joint state.",
+        "correspondence": {
+          "conclusion": "The target orders coherent information on B below or equal to coherent information on A. Both use the same joint entropy, and the inequality therefore also compares their respective marginal entropies in that order.",
+          "correspondence": "The finite vertex labelling represents an arbitrary bipartition. Tensor entries multiply the same one-qubit state at every vertex, edge phases implement conjugation by the controlled-Z product, and the partial traces and entropy implement Eqs. (3)–(5) in the source order.",
+          "definitions": "Section 2.1 defines the graph preparation and permits both internal edge blocks and cross edges. Section 2.2 and Appendix A Eq. (47) give the uniform noise and the product probabilities. Section 2.3 Eqs. (3)–(5) give the two marginal-minus-joint quantities and the base-two entropy.",
+          "hypotheses": "Quantify over natural subsystem sizes with nB < nA, every finite simple graph on their disjoint union, a decidable adjacency instance for the edge enumeration, and one common real survival probability in the closed unit interval.",
+          "reviewer": "site-review-cSJKfwD17sXY_lBFM6wXkah3dNzm5dtkFGyOP96y_K8",
+          "scope": "The paper gives two restricted cases in §5.4 and leaves the general conjecture open in that version. The higher-rank robustness conjecture in §5.3 and the three questions in §6 have separate statements. The pinned TrureTuring result refutes the registered general ordering.",
+          "source_statement": "The first paragraph of §5.4 on p. 19 conjectures that the subsystem with more qubits has the larger coherent information. The Properties paragraph on p. 15 points to the same conjecture. The frozen statement registers its explicit non-strict reading as recorded in the TrureTuring dossier for issue #21154."
+        },
+        "dependencies": "The target uses Mathlib finite simple graphs, matrix entries, finite products and traces, and the continuous functional calculus logarithm. The fixed upstream proof is a separate citation. The target contains the definitions that specify this proposition.",
+        "domains": "Two natural numbers index finite sets of qubits, and Boolean assignments give their computational bases. The graph ranges over all simple graphs on their disjoint union. Matrix entries are complex, and the probability and entropy values are real.",
+        "evidence": {
+          "audit_sha256": "ba870f9fe44f9f1383a637f17c931cc7987aedca1a3d44252ab087ffaa3bebb8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "adbaca940f1ca909b531f3b40a4cc1878144942724194324c8a5fc6b4bf7ccd9"
+        },
+        "nonvacuity": "For example, take two qubits on A, one on B, an edgeless graph, and P = 1/2. These choices satisfy the size, graph and probability premises. The cited nine-qubit witness also lies in the admissible domain.",
+        "preparer": "site-publication-d390d3f1af669dbd6c04974fab893fb9492ff3c9",
+        "reviewer": "site-review-cSJKfwD17sXY_lBFM6wXkah3dNzm5dtkFGyOP96y_K8",
+        "source_sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390",
+        "target_digest": "1a0ae779433ee69d9c333eaf9bda2468e5e9467905470e8dacaa6a2b770a75f4"
+      },
       "source": {
         "authors": [
           "Aqil Sajjad",
@@ -38,7 +62,7 @@
         "revision": "d390d3f1af669dbd6c04974fab893fb9492ff3c9",
         "sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "1a0ae779433ee69d9c333eaf9bda2468e5e9467905470e8dacaa6a2b770a75f4"
     }
   }
