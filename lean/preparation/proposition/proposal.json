@@ -1,0 +1,115 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $G$ be any finite simple graph on the disjoint union of two sets of qubits $A$ and $B$, with sizes $n_A=|A|$ and $n_B=|B|$. Edges may lie within either subsystem or join the two subsystems.",
+      "id": "graph-and-sizes",
+      "lean_fragment": "  ∀ (nA nB : ℕ), nB < nA →\n    ∀ (G : SimpleGraph (Fin nA ⊕ Fin nB)) [DecidableRel G.Adj] (P : ℝ),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each qubit is independently prepared in the state\n$$\n\\sigma_P=P\\lvert +\\rangle\\!\\langle +\\rvert+(1-P)\\lvert -\\rangle\\!\\langle -\\rvert,\n\\qquad P\\in[0,1],\n$$\nwhere $\\lvert\\pm\\rangle=(\\lvert0\\rangle\\pm\\lvert1\\rangle)/\\sqrt{2}$ and $P$ is common to all qubits.",
+      "id": "uniform-input-noise",
+      "lean_fragment": "noncomputable def noisyGraphQubit (P : ℝ) : Matrix Bool Bool ℂ :=\n  let plus : Bool → ℂ := fun b =>\n    noisyGraphPlusState 1 (fun _ => b)\n  let minus : Bool → ℂ := fun b => (if b then -1 else 1) * plus b\n  (P : ℂ) • Matrix.vecMulVec plus (star plus) +\n    ((1 - P : ℝ) : ℂ) • Matrix.vecMulVec minus (star minus)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $U_G$ be the product of the controlled-$Z$ gates over the edges of $G$. Define\n$$\n\\rho_{AB}=U_G\\,\\sigma_P^{\\otimes(n_A+n_B)}U_G^\\dagger,\\qquad",
+      "id": "controlled-z-joint-state",
+      "lean_fragment": "noncomputable def noisyGraphCzPhase {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (x : Fin nA ⊕ Fin nB → Bool) : ℂ :=\n  ∏ e ∈ G.edgeFinset,\n    noisyGraphCzEdgePhase\n      (e.map finSumFinEquiv) (x ∘ finSumFinEquiv.symm)\n\n/-- The uniformly dephased graph state, in the product computational basis. -/\nnoncomputable def noisyGraphState {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) :\n    Matrix ((Fin nA → Bool) × (Fin nB → Bool))\n      ((Fin nA → Bool) × (Fin nB → Bool)) ℂ :=\n  fun x y => noisyGraphCzPhase G (Sum.elim x.1 x.2) *\n    (∏ v, noisyGraphQubit P (Sum.elim x.1 x.2 v) (Sum.elim y.1 y.2 v)) *\n    star (noisyGraphCzPhase G (Sum.elim y.1 y.2))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\rho_A=\\operatorname{Tr}_B\\rho_{AB},\\qquad\n\\rho_B=\\operatorname{Tr}_A\\rho_{AB}.",
+      "id": "partial-traces",
+      "lean_fragment": "noncomputable def noisyGraphTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\nnoncomputable def noisyGraphTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $H(\\rho)=-\\operatorname{Tr}(\\rho\\log_2\\rho)$ for the von Neumann entropy in bits, with the convention $0\\log_2 0=0$.",
+      "id": "base-two-entropy",
+      "lean_fragment": "noncomputable def noisyGraphEntropy {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (rho : Matrix ι ι ℂ) : ℝ :=\n  -(Matrix.trace (CStarMatrix.ofMatrix rho * CFC.log (CStarMatrix.ofMatrix rho))).re /\n    Real.log 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\mathcal I_A=H(\\rho_A)-H(\\rho_{AB}),\\qquad\n\\mathcal I_B=H(\\rho_B)-H(\\rho_{AB}).\n$$",
+      "id": "coherent-information-directions",
+      "lean_fragment": "noncomputable def noisyGraphCoherentInfoA {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) : ℝ :=\n  noisyGraphEntropy (noisyGraphTraceRight (noisyGraphState G P)) - noisyGraphEntropy (noisyGraphState G P)\n\nnoncomputable def noisyGraphCoherentInfoB {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) : ℝ :=\n  noisyGraphEntropy (noisyGraphTraceLeft (noisyGraphState G P)) - noisyGraphEntropy (noisyGraphState G P)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove or disprove the non-strict form of this conjecture. For every such $G$, bipartition and common $P$, does $n_A>n_B$ imply $\\mathcal I_B\\le \\mathcal I_A$?",
+      "id": "universal-non-strict-ordering",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (nA nB : ℕ), nB < nA →\n    ∀ (G : SimpleGraph (Fin nA ⊕ Fin nB)) [DecidableRel G.Adj] (P : ℝ),\n      P ∈ Set.Icc 0 1 → noisyGraphCoherentInfoB G P ≤ noisyGraphCoherentInfoA G P",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d390d3f1af669dbd6c04974fab893fb9492ff3c9",
+  "reading": {
+    "en": {
+      "contribution": "The target isolates the universal non-strict ordering for finite graph states prepared with a common independent dephasing probability. Its definitions spell out the input state, controlled-Z operations, partial traces, and base-two entropy.",
+      "credit": "Aqil Sajjad, Eneet Kaur, Kenneth Goodenough, Don Towsley and Saikat Guha conjecture the general ordering in §5.4 of arXiv:2404.09014v2 and establish two restricted cases there. TrureTuring contributors give the nine-qubit refutation of the non-strict general assertion in the separately cited fixed Lean declaration.",
+      "motivation": "Coherent information in each direction bounds distillable entanglement. A universal ordering would allow the stronger of the two lower bounds to be selected from subsystem sizes alone.",
+      "statement": "Under the assumptions below, define the two coherent informations by\n$$\n\\mathcal I_A=H(\\rho_A)-H(\\rho_{AB}),\\qquad\n\\mathcal I_B=H(\\rho_B)-H(\\rho_{AB}).\n$$\nSajjad, Kaur, Goodenough, Towsley and Guha conjecture in §5.4 that the subsystem with more qubits has the larger coherent information. Prove or disprove the non-strict form of this conjecture. For every such $G$, bipartition and common $P$, does $n_A>n_B$ imply $\\mathcal I_B\\le \\mathcal I_A$?",
+      "title": "Coherent information ordering by subsystem size in noisy graph states"
+    },
+    "zh": {
+      "contribution": "目标固定共同的独立退相位概率下，任意有限图态的非严格排序，并明确写出初态混合、沿边施加的受控 Z 门、两个偏迹及以二为底的冯诺依曼熵。",
+      "credit": "Aqil Sajjad、Eneet Kaur、Kenneth Goodenough、Don Towsley 与 Saikat Guha 在 arXiv:2404.09014v2 第 5.4 节提出一般排序，并给出两个特例。另行引用的固定 Lean 声明属于 TrureTuring 贡献者，用九比特反例否证非严格的一般命题。",
+      "motivation": "两个方向的相干信息都给出可蒸馏纠缠的下界。如果一般排序成立，只看两侧的量子比特数就能选出其中较大的下界。",
+      "statement": "在下列假设下，定义两个方向的相干信息\n$$\n\\mathcal I_A=H(\\rho_A)-H(\\rho_{AB}),\\qquad\n\\mathcal I_B=H(\\rho_B)-H(\\rho_{AB}).\n$$\nSajjad、Kaur、Goodenough、Towsley 与 Guha 在第 5.4 节猜测，量子比特数较多的子系统具有较大的相干信息。请证明或否证其非严格形式。对任意满足假设的 $G$、二分和共同参数 $P$，$n_A>n_B$ 是否总能推出 $\\mathcal I_B\\le \\mathcal I_A$？",
+      "title": "含噪图态的相干信息是否按子系统大小排序？"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-235337-99CA-NoisyGraphStateCoherentInformationOrdering",
+  "review_scope": {
+    "boundary_cases": "The strict size premise excludes equal sizes. The closed probability interval includes the pure endpoints, where the two marginal entropies agree, as in §2.4. When the smaller side is empty, its marginal has dimension one and entropy zero and the larger marginal is the joint state.",
+    "correspondence": {
+      "conclusion": "The target orders coherent information on B below or equal to coherent information on A. Both use the same joint entropy, and the inequality therefore also compares their respective marginal entropies in that order.",
+      "correspondence": "The finite vertex labelling represents an arbitrary bipartition. Tensor entries multiply the same one-qubit state at every vertex, edge phases implement conjugation by the controlled-Z product, and the partial traces and entropy implement Eqs. (3)–(5) in the source order.",
+      "definitions": "Section 2.1 defines the graph preparation and permits both internal edge blocks and cross edges. Section 2.2 and Appendix A Eq. (47) give the uniform noise and the product probabilities. Section 2.3 Eqs. (3)–(5) give the two marginal-minus-joint quantities and the base-two entropy.",
+      "hypotheses": "Quantify over natural subsystem sizes with nB < nA, every finite simple graph on their disjoint union, a decidable adjacency instance for the edge enumeration, and one common real survival probability in the closed unit interval.",
+      "reviewer": "site-review-cSJKfwD17sXY_lBFM6wXkah3dNzm5dtkFGyOP96y_K8",
+      "scope": "The paper gives two restricted cases in §5.4 and leaves the general conjecture open in that version. The higher-rank robustness conjecture in §5.3 and the three questions in §6 have separate statements. The pinned TrureTuring result refutes the registered general ordering.",
+      "source_statement": "The first paragraph of §5.4 on p. 19 conjectures that the subsystem with more qubits has the larger coherent information. The Properties paragraph on p. 15 points to the same conjecture. The frozen statement registers its explicit non-strict reading as recorded in the TrureTuring dossier for issue #21154."
+    },
+    "dependencies": "The target uses Mathlib finite simple graphs, matrix entries, finite products and traces, and the continuous functional calculus logarithm. The fixed upstream proof is a separate citation. The target contains the definitions that specify this proposition.",
+    "domains": "Two natural numbers index finite sets of qubits, and Boolean assignments give their computational bases. The graph ranges over all simple graphs on their disjoint union. Matrix entries are complex, and the probability and entropy values are real.",
+    "nonvacuity": "For example, take two qubits on A, one on B, an edgeless graph, and P = 1/2. These choices satisfy the size, graph and probability premises. The cited nine-qubit witness also lies in the admissible domain.",
+    "preparer": "site-publication-d390d3f1af669dbd6c04974fab893fb9492ff3c9",
+    "reviewer": "site-review-cSJKfwD17sXY_lBFM6wXkah3dNzm5dtkFGyOP96y_K8",
+    "source_sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390",
+    "target_digest": "1a0ae779433ee69d9c333eaf9bda2468e5e9467905470e8dacaa6a2b770a75f4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Aqil Sajjad",
+      "Eneet Kaur",
+      "Kenneth Goodenough",
+      "Don Towsley",
+      "Saikat Guha"
+    ],
+    "locator": "arXiv:2404.09014v2. §5.4, first paragraph, printed p. 19 (PDF p. 19). See also the Properties paragraph on p. 15 and the noise and entropy definitions in §§2.2–2.3 on p. 3, Eqs. (3)–(5).",
+    "path": "README.md",
+    "prior_credit": "Sajjad, Kaur, Goodenough, Towsley and Guha propose the general ordering in §5.4 and give two special cases there. TrureTuring contributors refute the non-strict general ordering at the cited fixed Lean revision using nine qubits.",
+    "revision": "d390d3f1af669dbd6c04974fab893fb9492ff3c9",
+    "sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390"
+  },
+  "source_digest": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390",
+  "sources": {
+    "README.md": {
+      "sha256": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix ComplexOrder CStarAlgebra\n\n/-- Computational-basis labels of `n` qubits. -/\nabbrev noisyGraphBasis (n : ℕ) := Fin n → Bool\n\n/-- The diagonal entry `(-1)^{x_a x_b}` of `CZ` on the edge `e = {a, b}` at the basis state `x`. -/\ndef noisyGraphCzEdgePhase {n : ℕ} (e : Sym2 (Fin n)) (x : noisyGraphBasis n) : ℂ :=\n  Sym2.lift ⟨fun a b => (-1) ^ ((x a).toNat * (x b).toNat), fun a b => by\n    dsimp only; rw [Nat.mul_comm]⟩ e\n\n/-- The product state `|+⟩^{⊗n}` in the computational basis. -/\nnoncomputable def noisyGraphPlusState (n : ℕ) : noisyGraphBasis n → ℂ := fun _ => (((Real.sqrt 2)⁻¹ ^ n : ℝ) : ℂ)\n\nnoncomputable def noisyGraphTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\nnoncomputable def noisyGraphTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\n/-- Independent dephasing of the state `|+⟩`, with survival probability `P`. -/\nnoncomputable def noisyGraphQubit (P : ℝ) : Matrix Bool Bool ℂ :=\n  let plus : Bool → ℂ := fun b =>\n    noisyGraphPlusState 1 (fun _ => b)\n  let minus : Bool → ℂ := fun b => (if b then -1 else 1) * plus b\n  (P : ℂ) • Matrix.vecMulVec plus (star plus) +\n    ((1 - P : ℝ) : ℂ) • Matrix.vecMulVec minus (star minus)\n\n/-- The product of the diagonal controlled-Z entries over every graph edge. -/\nnoncomputable def noisyGraphCzPhase {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (x : Fin nA ⊕ Fin nB → Bool) : ℂ :=\n  ∏ e ∈ G.edgeFinset,\n    noisyGraphCzEdgePhase\n      (e.map finSumFinEquiv) (x ∘ finSumFinEquiv.symm)\n\n/-- The uniformly dephased graph state, in the product computational basis. -/\nnoncomputable def noisyGraphState {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) :\n    Matrix ((Fin nA → Bool) × (Fin nB → Bool))\n      ((Fin nA → Bool) × (Fin nB → Bool)) ℂ :=\n  fun x y => noisyGraphCzPhase G (Sum.elim x.1 x.2) *\n    (∏ v, noisyGraphQubit P (Sum.elim x.1 x.2 v) (Sum.elim y.1 y.2 v)) *\n    star (noisyGraphCzPhase G (Sum.elim y.1 y.2))\n\n/-- Base-two von Neumann entropy, using the continuous functional calculus logarithm. -/\nnoncomputable def noisyGraphEntropy {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (rho : Matrix ι ι ℂ) : ℝ :=\n  -(Matrix.trace (CStarMatrix.ofMatrix rho * CFC.log (CStarMatrix.ofMatrix rho))).re /\n    Real.log 2\n\nnoncomputable def noisyGraphCoherentInfoA {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) : ℝ :=\n  noisyGraphEntropy (noisyGraphTraceRight (noisyGraphState G P)) - noisyGraphEntropy (noisyGraphState G P)\n\nnoncomputable def noisyGraphCoherentInfoB {nA nB : ℕ} (G : SimpleGraph (Fin nA ⊕ Fin nB))\n    [DecidableRel G.Adj] (P : ℝ) : ℝ :=\n  noisyGraphEntropy (noisyGraphTraceLeft (noisyGraphState G P)) - noisyGraphEntropy (noisyGraphState G P)\n\n/-- The subsystem-size conjecture for every graph and uniform dephasing probability. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (nA nB : ℕ), nB < nA →\n    ∀ (G : SimpleGraph (Fin nA ⊕ Fin nB)) [DecidableRel G.Adj] (P : ℝ),\n      P ∈ Set.Icc 0 1 → noisyGraphCoherentInfoB G P ≤ noisyGraphCoherentInfoA G P\n",
+    "state": "preparing",
+    "target_digest": "1a0ae779433ee69d9c333eaf9bda2468e5e9467905470e8dacaa6a2b770a75f4"
+  },
+  "target_id": "proposition"
+}

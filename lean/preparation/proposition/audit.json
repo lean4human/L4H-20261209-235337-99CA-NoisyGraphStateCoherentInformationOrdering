@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero is a permitted smaller size when the larger side is positive. A graph with no edges remains admissible.",
+      "clause": "graph-and-sizes",
+      "conclusion": "The ordering is required for each graph with the declared sizes and each common probability satisfying its range premise.",
+      "definitions": "Fin nA and Fin nB label the sets A and B. Their sum is the disjoint union, and SimpleGraph supplies symmetric loopless adjacency.",
+      "dependencies": "Mathlib provides Fin, the sum of the vertex types, and the finite simple graph edge enumeration.",
+      "hypotheses": "The size premise is nB < nA. The graph may contain edges inside either subsystem as well as between the subsystems.",
+      "nonvacuity": "There is an edgeless simple graph with decidable adjacency on two vertices in A and one in B.",
+      "quantifiers": "The initial universal quantifiers cover each pair of natural sizes and every graph together with its decidable adjacency instance.",
+      "scope_and_credit": "Section 2.1 Eq. (1) of Sajjad and coauthors has two internal adjacency blocks as well as the biadjacency block.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At P = 0 or P = 1 exactly one projector has weight one. At P = 1/2 the one-qubit input is maximally mixed.",
+      "clause": "uniform-input-noise",
+      "conclusion": "The finite product of one-qubit matrix entries gives the entries of the tensor power of the common input state.",
+      "definitions": "The plus and minus vectors have amplitudes of magnitude 1/√2. The weighted outer products form sigma_P. The joint-state entry multiplies one such entry per vertex.",
+      "dependencies": "The normalized plus-state amplitudes and the Boolean sign in noisyGraphQubit give the two projectors used by the product in noisyGraphState.",
+      "hypotheses": "The weights are P and 1 − P under the closed interval condition P ∈ Set.Icc 0 1. The same pair applies to every independently prepared qubit.",
+      "nonvacuity": "At P = 3/4 both terms have positive weight and the normalized input is a trace-one mixed state.",
+      "quantifiers": "One real P is quantified for the whole state and reused at every vertex of each graph.",
+      "scope_and_credit": "Section 2.2 supplies the effective pre-gate dephasing model, and Appendix A Eq. (47) supplies the product probabilities. The full interval is the probability range for the effective flip model. Swapping P and 1 − P conjugates by local Z operators, which commute with the gates and preserve the entropies.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With no edges, the empty product equals one and U_G is the identity. The same formula also applies when one side is empty.",
+      "clause": "controlled-z-joint-state",
+      "conclusion": "The matrix is U_G times the input tensor power times the adjoint of U_G, as specified by the frozen joint-state formula.",
+      "definitions": "An edge phase is (−1) to the product of its endpoint bits. The entry of the prepared joint state multiplies the row phase and the conjugate column phase by the tensor-product entry.",
+      "dependencies": "The symmetric edge lift, the finite vertex relabelling, and the product of the entries of noisyGraphQubit provide the preparation matrix.",
+      "hypotheses": "The simple graph and its decidable adjacency support enumeration of the edges. The independent input on each vertex uses the same admissible P.",
+      "nonvacuity": "For a graph with one cross edge, the basis assignment with both endpoint bits true has a nontrivial phase.",
+      "quantifiers": "The edge product runs over the entire finite edge set of the quantified graph and acts on every computational-basis row and column.",
+      "scope_and_credit": "Section 2.1 of the paper applies a controlled-Z gate once per graph edge. Section 2.2 places the effective noise on the qubit inputs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty subsystem has one computational-basis assignment. Summing over that index in a partial trace retains the other matrix.",
+      "clause": "partial-traces",
+      "conclusion": "Tracing B produces rho_A and tracing A produces rho_B with the subscripts used by the directional entropy differences.",
+      "definitions": "TraceRight sums over the second basis index and yields the A matrix. TraceLeft sums over the first basis index and yields the B matrix.",
+      "dependencies": "The two finite sums use Fintype for the traced basis and preserve the dimensions of the retained side.",
+      "hypotheses": "The input matrix is on the product computational basis. The traced side has a finite Boolean assignment type.",
+      "nonvacuity": "When B consists of one qubit, the A marginal uses the sum of the joint entries for the two B basis values.",
+      "quantifiers": "For every fixed pair of retained basis indices, the definition sums the joint entries over all basis indices of the traced subsystem.",
+      "scope_and_credit": "The marginal labels follow the reduced density matrices of §2.3, with Alice on A and Bob on B.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero eigenvalue contributes zero to the trace of the product with the logarithm, as in the displayed zero-log convention.",
+      "clause": "base-two-entropy",
+      "conclusion": "This is the von Neumann entropy in bits of each density matrix used in the two directional coherent informations.",
+      "definitions": "The finite-matrix functional calculus gives the spectral logarithm on the eigenvalues of a density matrix. Dividing the negative real trace by ln 2 converts the logarithm to base two.",
+      "dependencies": "The definition uses CStarMatrix.ofMatrix, CFC.log, matrix trace, the real part, and the factor Real.log 2.",
+      "hypotheses": "The probability mixture is positive semidefinite with trace one. The tensor product, unitary conjugation and partial traces give density matrices at the entropy inputs.",
+      "nonvacuity": "A single maximally mixed qubit yields one bit. A pure joint state has zero entropy.",
+      "quantifiers": "The entropy formula applies to the matrices of the joint state and both marginals for every admissible graph and probability.",
+      "scope_and_credit": "Equation (4) of §2.3 gives the base-two von Neumann entropy. The frozen manuscript specifies its usual continuous convention at zero.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The two quantities agree for a pure joint state, whose two marginals have the same entropy, as discussed in §2.4.",
+      "clause": "coherent-information-directions",
+      "conclusion": "The displayed information quantities agree with noisyGraphCoherentInfoA and noisyGraphCoherentInfoB in the same subscript order.",
+      "definitions": "The A term is H(rho_A) minus H(rho_AB) and the B term is H(rho_B) minus H(rho_AB).",
+      "dependencies": "The entropy of the output of noisyGraphTraceRight forms the A term, and that of noisyGraphTraceLeft forms the B term.",
+      "hypotheses": "The marginal states come from the two partial traces of the same prepared joint state. Each entropy uses the stated base-two convention.",
+      "nonvacuity": "A maximally mixed joint state with A larger than B gives distinct marginal entropies and hence distinct directional values.",
+      "quantifiers": "Both entropy differences are defined for the same sizes, graph and common probability selected by the universal statement.",
+      "scope_and_credit": "Section 2.3 calls B the coherent information in Eq. (3) and A the reverse coherent information in Eq. (5). It uses both to bound distillable entanglement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The size premise is strict and the information comparison is weak. The pure endpoints admit equality of the information quantities.",
+      "clause": "universal-non-strict-ordering",
+      "conclusion": "The Lean inequality puts the B coherent information on the left and the A information on the right and allows equality. A strict reversal at one admissible input refutes the universal claim.",
+      "definitions": "The two function calls evaluate the directional coherent informations of the same graph state and use the same joint-entropy term.",
+      "dependencies": "The target combines the graph-state and entropy definitions in Target.lean. The pinned upstream claim has the same universal structure and the cited result has type ¬ claim.",
+      "hypotheses": "The larger side is A and the smaller side is B. The finite graph, independent preparation and common probability have the definitions in the assumptions.",
+      "nonvacuity": "The pinned result applies the claim to a finite graph on five plus four qubits at P = 255/256, within the closed probability interval.",
+      "quantifiers": "For all natural sizes with nB < nA, every simple graph with decidable adjacency, and every real P in the closed unit interval, the conclusion is required.",
+      "scope_and_credit": "Sajjad and coauthors pose the general conjecture in §5.4, after the observation on p. 15. The frozen target states the weak reading and TrureTuring supplies its refutation. The paper’s two restricted cases have their own hypotheses.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "adbaca940f1ca909b531f3b40a4cc1878144942724194324c8a5fc6b4bf7ccd9",
+  "repository": "lean4human/L4H-20261209-235337-99CA-NoisyGraphStateCoherentInformationOrdering",
+  "reviewer_operation": "site-review-cSJKfwD17sXY_lBFM6wXkah3dNzm5dtkFGyOP96y_K8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Seven anchored clauses cover the frozen manuscript’s complete obligation. They account for the sizes and unrestricted graph, the common independent noise, the preparation gates and joint state, both partial traces, entropy and its zero convention, both directional coherent informations, and the universal non-strict inequality. The graph and state correspond to §2.1 and §2.2 with Appendix A Eq. (47), the entropy and directional quantities to §2.3, and the conjecture to §5.4. The registered weak inequality includes equality at pure endpoints. The two paper special cases and the independent questions in §5.3 and §6 have their own scopes. The separate TrureTuring citation resolves the frozen assertion by proving its negation.",
+  "source_digest": "8615b80aee7e1b99dfcd9088676f0a09accd3a3d63195d5621ee737e1de42390",
+  "target_id": "proposition"
+}
